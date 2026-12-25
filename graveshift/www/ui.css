@@ -55,3 +55,4 @@ body:not(.title):not(.menu) #shade{display:block}
 #shade.ch0{background:radial-gradient(ellipse at center,transparent 48%,#050610c4 100%)}
 #shade.ch1{background:radial-gradient(ellipse at center,transparent 48%,#04120cc4 100%)}
 #shade.ch2{background:radial-gradient(ellipse at center,transparent 48%,#12062ac4 100%)}
+#shade{-webkit-mask-image:linear-gradient(transparent 130px,#000 300px);mask-image:linear-gradient(transparent 130px,#000 300px)}
