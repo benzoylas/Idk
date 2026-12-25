@@ -129,8 +129,4 @@ function awards(){
   list.sort((a,b)=>Math.min(1,save.life[b.k]/b.g)-Math.min(1,save.life[a.k]/a.g));
   screen(el('h2','',`Awards ${have}/${AWARDS.length}`),...list.map(a=>{const done=save.life[a.k]>=a.g,b=card(SPR.icons[done?'coin':'perk'],a.n,`<span class="prog"><i style="width:${Math.min(100,save.life[a.k]/a.g*100)}%"></i></span>`,()=>{if(!done)return;save.claimed.push(a.id);save.coins+=a.pay;Snd.fx('gem');persist();awards()},done?'CLAIM '+a.pay.toLocaleString():a.pay.toLocaleString());if(done)b.classList.add('ready');return b}));
 }
-function eventCheats(act,inRun,need){
-  return{Events:()=>!inRun?need():[row(act('Elite',addElite),act('Vending machine',addCart),act('Surround wave',addWave),act('Shrine',addShrine),act('+100 combo',()=>{G.combo+=100;G.comboT=10;G.bestCombo=Math.max(G.bestCombo,G.combo)}))],
-    Pets:()=>[row(act('Unlock all pets',()=>save.pets=Object.keys(PETS))),row(...Object.entries(PETS).map(([k,p])=>el('button',save.pet===k?'green':'',p.n,()=>{if(!save.pets.includes(k))save.pets.push(k);save.pet=k;persist();cheatMenu()})))]};
-}
 home();

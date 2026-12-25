@@ -204,7 +204,7 @@ function spawner(dt){
     G.spawn=Math.max(.14,1.15-t/430);const pool=['shambler','shambler'];
     if(t>30)pool.push('bat');if(t>75)pool.push('runner','runner');if(t>150)pool.push('nurse','nurse');
     if(t>55)pool.push('spider');if(t>120)pool.push('ghost');if(t>200)pool.push('slime');if(t>260)pool.push('skull','skull');
-    const n=1+(t/120|0);for(let i=0;i<n&&G.foes.length<220;i++)addFoe(pick(pool),hs);
+    const n=1+(t/120|0);for(let i=0;i<n&&G.foes.length<cheats.capx;i++)addFoe(pick(pool),hs);
     if(t>100&&Math.random()<.025)addFoe('brute',hs);
   }
   if(G.boss<3&&t>=BOSS_AT[G.boss]){addBoss(G.boss,G.boss===2);G.boss++}

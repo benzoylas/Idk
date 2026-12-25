@@ -50,11 +50,25 @@ body.menu #ui h1{margin-top:34px}
 .card.ready{border-color:#63e86a}
 .stats{background:#0b0d1899;border-radius:12px;padding:8px;margin:6px 0}
 .dline{display:flex;align-items:center;gap:8px;margin:3px 0}.dline canvas{width:26px;height:26px}.dline .grow{flex:1}.dbar{height:12px;border-radius:6px;background:linear-gradient(90deg,#ff8a2b,#ffd75e)}
+#ui.wide{padding-top:0;z-index:6}
+#ui.wide~#cheatBtn{display:none}
+.chead{position:sticky;top:0;z-index:2;background:#14122a;padding:10px 0 4px;border-bottom:2px solid #363e66;margin-bottom:6px}
+.ctitle{font-size:19px;color:#b6f35a;align-self:center;margin-right:auto}
+input{font:inherit;color:#fff;background:#0b0d18;border:2px solid #363e66;border-radius:10px;padding:9px;user-select:text;-webkit-user-select:text}
+input[type=search]{width:100%}input[type=number]{width:104px}input[type=range]{width:100%;padding:0;accent-color:#b6f35a;height:28px;border:0}
+.tabs{display:flex;gap:5px;overflow-x:auto;padding:6px 0;touch-action:pan-x}.tabs button{flex:none;padding:7px 12px}
+.ctl{display:flex;align-items:center;gap:8px;background:#222a45;border:2px solid #0b0d15;border-radius:12px;padding:6px 8px;margin:5px 0}
+.ctl .grow{flex:1;min-width:0}.ctl small{display:block;font-weight:500;color:#aab3cc}.ctl b{color:#ffd75e}.ctl.dim{opacity:.45}
+.sw{flex:none;min-width:58px;padding:8px}.sw.on{background-color:#3f9e4a}.sw.go{background-color:#2f7fd0}
+.star{flex:none;padding:8px 9px;color:#6b7394}.star.lit{color:#ffd75e}
+#quick{position:fixed;right:6px;top:92px;z-index:4;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+#quick button{font-size:10px;padding:5px 7px;max-width:96px;opacity:.82;background-color:#4a2a6a}#quick button.on{background-color:#3f9e4a}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0b0d18ee;border:2px solid #b6f35a;border-radius:20px;padding:7px 16px;z-index:9;white-space:nowrap;pointer-events:none}
 </style></head><body>
 <canvas id="game"></canvas>
 <button id="pauseBtn">II</button>
 <div id="abil"></div>
 <div id="ui"></div>
 <button id="cheatBtn">CHEATS</button>
-<script src="sprites.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="content.js"></script><script src="menus.js"></script><script src="fx.js"></script><script src="modes.js"></script>
+<script src="sprites.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="content.js"></script><script src="menus.js"></script><script src="fx.js"></script><script src="modes.js"></script><script src="cheats.js"></script>
 </body></html>

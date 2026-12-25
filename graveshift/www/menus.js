@@ -103,51 +103,7 @@ function pauseScreen(){
 $('#pauseBtn').onclick=()=>{if(state==='play')pauseScreen()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')pauseScreen();Snd.ctx&&Snd.ctx.suspend()}else Snd.ctx&&Snd.ctx.resume()});
 
-// ---- cheat menu ----
-let cheatBack=null,tab='Player',cardTab='w';
-function cheatMenu(){
-  if(!cheatBack){const prev=state,html=[...ui.childNodes],on=ui.classList.contains('on');
-    cheatBack=()=>{cheatBack=null;if(prev==='play')resume();else if(prev==='menu')home();else{state=prev;ui.innerHTML='';ui.append(...html);ui.classList.toggle('on',on)}};}
-  if(state==='play')state='pause';
-  const inRun=!!G&&state!=='over',y=ui.scrollTop;
-  const again=()=>{persist();cheatMenu()};
-  const tog=(k,n)=>el('button',cheats[k]?'green':'',`${n}: ${cheats[k]?'ON':'off'}`,()=>{cheats[k]=!cheats[k];again()});
-  const act=(n,fn)=>el('button','blue',n,()=>{fn();again()});
-  const pickv=(k,n,vals)=>[el('p','',n),row(...vals.map(v=>el('button',cheats[k]===v?'green':'',k==='extra'?'+'+v:'×'+v,()=>{cheats[k]=v;again()})))];
-  const need=()=>[el('p','','Start a run first to use these.'),el('button','big','Start run now',()=>{cheatBack=null;newRun();cheatMenu()})];
-  const spawn=(type,n)=>{const hs=CHAPTERS[G.ch].hp*(1+G.t/110);for(let i=0;i<n;i++)addFoe(type,hs)};
-  const pages={
-    Player:()=>[row(tog('god','God mode'),tog('onehit','One-hit kill'),tog('fast','Super speed'),tog('vacuum','Auto-collect'),tog('nocd','No cooldowns'),tog('auto','Auto-pick levels')),
-      ...pickv('dmg','Damage',[1,2,5,10,100]),...pickv('area','Attack size',[1,1.5,2,3]),...pickv('speed','Move speed',[.5,1,1.5,2]),...pickv('cool','Cooldown',[1,.5,.25]),...pickv('extra','Extra projectiles',[0,2,5,12])],
-    World:()=>[row(tog('freeze','Freeze enemies'),tog('nospawn','Stop spawns'),tog('nonum','Hide damage numbers')),
-      ...pickv('rate','Spawn rate',[.5,1,3,10]),...pickv('time','Game speed',[.5,1,2,3]),
-      ...(!inRun?need():[el('h2','','Spawn 10'),row(...Object.keys(FOES).map(k=>act(k,()=>spawn(k,10)))),
-        row(act('Spawn boss',()=>addBoss(Math.min(2,G.boss),false)),act('Kill all',()=>G.foes.forEach(f=>{if(!f.last)kill(f)})),act('Clear screen',()=>{G.foes=[];G.shots=[];G.drops=[];G.bossUp=null}),
-          act('Skip 1 min',()=>G.t+=60),act('Skip to final boss',()=>{G.t=479;G.boss=2}),act('Win run',()=>{cheatBack=null;endRun(true)})),
-        row(...['chest','heart','magnet','bomb','coin'].map(k=>act('Drop '+k,()=>G.items.push({k,x:G.x+60,y:G.y,v:1})))),
-        row(...CHAPTERS.map((c,i)=>act('Map: '+c.n,()=>{G.ch=i;tiles[i]=tiles[i]||ground(i)})))])],
-    Upgrades:()=>!inRun?need():[
-      row(act('+1 level',()=>{G.level++;G.pending++}),act('+10 levels',()=>{G.level+=10;G.pending+=10}),act('+100 rerolls',()=>G.rerolls+=100),act('Full HP',()=>G.hp=stat().max),
-        act('No slot limit',()=>G.slots=99),act('6 card choices',()=>G.choices=6),
-        act('All weapons',()=>{G.slots=99;for(const k in WEAPONS)G.w[k]=G.w[k]||{l:5,evo:false,t:0}}),
-        act('Evolve owned',()=>{for(const k in G.w)Object.assign(G.w[k],{l:5,evo:true})}),
-        act('All abilities',()=>{for(const k in ABIL)G.abil[k]=5}),
-        act('MAX EVERYTHING',()=>{G.slots=99;G.pending=0;for(const o of allCards()){if(o.t==='w'){G.w[o.k]=G.w[o.k]||{t:0,evo:false};G.w[o.k].l=5}else if(o.t==='evo')G.w[o.k].evo=true;else if(o.t==='p')G.p[o.k]=5;else if(o.t==='mod'){G.mods[o.k]=G.mods[o.k]||{};G.mods[o.k][o.m]=MODS[o.m].max}else if(o.t==='perk'&&o.k!=='reroll'&&o.k!=='banker')G.perks[o.k]=PERKS[o.k][2];else if(o.t==='abil')G.abil[o.k]=5;else if(o.t==='stat'&&o.r===4&&o.k!=='armor'&&o.k!=='cd')G.stats[o.k]=STATS[o.k][1]*10}G.hp=stat().max}),
-        act('Reset upgrades',()=>{const k=HEROES[save.hero].w;Object.assign(G,{w:{[k]:{l:1,evo:false,t:0}},p:{},mods:{},perks:{},stats:{},abil:{dash:1},drops:[],slots:6,choices:3})})),
-      el('h2','','Give any card (tap to add)'),
-      row(...Object.entries({w:'Weapons',p:'Passives',mod:'Mods',perk:'Perks',abil:'Abilities',stat:'Stats',evo:'Evolutions'}).map(([k,n])=>el('button',cardTab===k?'green':'',n,()=>{cardTab=k;cheatMenu()}))),
-      ...allCards().filter(o=>o.t===cardTab&&(cardTab!=='stat'||o.r===4)&&(cardTab!=='mod'||G.w[o.k])).map(o=>cardFor(o,()=>{if(o.t==='mod'&&!G.w[o.k])return;apply(o);cheatMenu()}))],
-    Chests:()=>[el('button','big green','Chest Menu',chestMenu),el('p','','Open any chest free, or give yourself any gear.'),row(tog('free','Free shop'))],
-    Account:()=>[row(act('+100k coins',()=>save.coins+=100000),act('+10M coins',()=>save.coins+=1e7),act('0 coins',()=>save.coins=0),act('Max talents',()=>Object.keys(TALENTS).forEach(k=>save.talents[k]=20)),act('Unlock chapters',()=>save.unlocked=2),
-      act('Full Mythic gear',()=>Object.keys(SLOTS).forEach(s=>addGear(s,5))),act('Merge all gear',merge)),
-      el('button','big red','Reset all progress',()=>{if(confirm('Erase your save?')){save=fresh();persist();cheatBack=null;home()}})],
-    Fun:()=>[row(tog('rainbow','Rainbow aura'),tog('bighead','Big head')),...pickv('size','Hero size',[.5,1,2,4])]
-  };
-  Object.assign(pages,eventCheats(act,inRun,need));
-  screen(el('h2','','Cheat Menu'),row(...Object.keys(pages).map(k=>el('button',k===tab?'green':'',k,()=>{tab=k;ui.scrollTop=0;cheatMenu()}))),
-    ...pages[tab](),el('button','big','Close',()=>cheatBack()));
-  ui.scrollTop=y;
-}
+// ---- chest menu ----
 let cheatRar=5;
 function chestMenu(){
   const g=el('div','grid');g.append(...Object.keys(SLOTS).map(s=>tile({slot:s,r:cheatRar},()=>{addGear(s,cheatRar);persist();Snd.fx('gem')})));
@@ -156,5 +112,4 @@ function chestMenu(){
     el('h2','','Give any gear (tap to add)'),row(...RAR.map((n,i)=>{const b=el('button','',n+(i===cheatRar?' ✔':''),()=>{cheatRar=i;chestMenu()});b.style.background=RCOL[i];return b})),g,
     el('button','big','Back',cheatMenu));
 }
-$('#cheatBtn').onclick=()=>{Snd.init();cheatMenu()};
 home();
