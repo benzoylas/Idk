@@ -94,7 +94,7 @@ function canTake(o){
   if(o.t==='abil')return rk(G.abil,o.k)<5;
   return true;
 }
-function rollRar(){const luck=1+.25*lv('luck');let x=Math.random();return x<.015*luck?4:x<.06*luck?3:x<.16*luck?2:x<.42*luck?1:0}
+function rollRar(){const luck=1+.25*lv('luck')+st('luck')+.03*(save.talents.luck||0)+.4*pk('cardshark');let x=Math.random();return x<.015*luck?4:x<.06*luck?3:x<.16*luck?2:x<.42*luck?1:0}
 function options(n=G.choices){
   const all=allCards().filter(canTake),res=all.filter(o=>o.t==='evo');
   const pool={w:[],p:[],mod:[],perk:[],abil:[],stat:[]};for(const o of all)if(pool[o.t])pool[o.t].push(o);

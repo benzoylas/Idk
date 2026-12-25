@@ -64,11 +64,14 @@ input[type=search]{width:100%}input[type=number]{width:104px}input[type=range]{w
 #quick{position:fixed;right:6px;top:92px;z-index:4;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 #quick button{font-size:10px;padding:5px 7px;max-width:96px;opacity:.82;background-color:#4a2a6a}#quick button.on{background-color:#3f9e4a}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0b0d18ee;border:2px solid #b6f35a;border-radius:20px;padding:7px 16px;z-index:9;white-space:nowrap;pointer-events:none}
+#abil{flex-wrap:wrap-reverse}.ab{width:52px;height:52px}
+.opening{display:block;width:130px;height:130px;margin:6px auto;animation:shake .55s ease-in-out}
+@keyframes shake{0%,100%{transform:none}15%{transform:rotate(-12deg)}35%{transform:rotate(12deg) scale(1.05)}55%{transform:rotate(-10deg) scale(1.1)}75%{transform:rotate(8deg) scale(1.2)}}
 </style></head><body>
 <canvas id="game"></canvas>
 <button id="pauseBtn">II</button>
 <div id="abil"></div>
 <div id="ui"></div>
 <button id="cheatBtn">CHEATS</button>
-<script src="sprites.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="content.js"></script><script src="menus.js"></script><script src="fx.js"></script><script src="modes.js"></script><script src="cheats.js"></script>
+<script src="sprites.js"></script><script src="audio.js"></script><script src="game.js"></script><script src="content.js"></script><script src="more.js"></script><script src="menus.js"></script><script src="chests.js"></script><script src="fx.js"></script><script src="modes.js"></script><script src="cheats.js"></script>
 </body></html>

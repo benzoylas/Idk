@@ -35,7 +35,7 @@ function home(){
 function talents(){
   screen(el('h2','',`Talents · Coins ${save.coins.toLocaleString()}`),
     ...Object.entries(TALENTS).map(([k,t])=>{const l=save.talents[k]||0,cost=100+l*120;
-      const icons={atk:'gloves',hp:'heart',spd:'sneakers',gold:'coin',xp:'manual',regen:'drink'};
+      const icons={atk:'gloves',hp:'heart',spd:'sneakers',gold:'coin',xp:'manual',regen:'drink',crit:'crit',area:'battery',haste:'timecard',armor:'armor',luck:'luck'};
       return card(SPR.icons[icons[k]],`${t[0]} Lv ${l}/20`,t[1],()=>{if(l<20&&pay(cost)){save.talents[k]=l+1;persist();talents()}},l<20?cost:'MAX')}),
     el('button','big','Back',home));
 }
@@ -50,7 +50,7 @@ function reveal(items,back){
   Snd.fx('lvl');screen(c,el('h2','',`You got ${items.length} item${items.length>1?'s':''}`),g,el('button','big','Nice',back));
 }
 function openBox(i,n,free,back){
-  const got=[];for(let k=0;k<n;k++){if(!free&&!pay(BOXES[i].cost))break;got.push(addGear(pick(Object.keys(SLOTS)),roll(BOXES[i].o)))}
+  const got=[];for(let k=0;k<n;k++){if(!free&&!pay(BOXES[i].cost))break;got.push(addGear(BOXES[i].slot||pick(Object.keys(SLOTS)),roll(BOXES[i].o)))}
   persist();if(got.length)reveal(got,back);
 }
 function shop(){
@@ -67,7 +67,7 @@ function gearScreen(){
     sorted.length?g:el('p','','Nothing yet. Open a chest in the shop.'),el('button','big','Back',home));
 }
 function merge(){
-  for(let r=0;r<5;r++)for(const s in SLOTS){
+  for(let r=0;r<RAR.length-1;r++)for(const s in SLOTS){
     for(;;){const same=save.gear.filter(g=>g.slot===s&&g.r===r);if(same.length<3)break;
       const ids=new Set(same.slice(0,3).map(g=>g.id)),wasWorn=ids.has(save.worn[s]);save.gear=save.gear.filter(g=>!ids.has(g.id));
       if(wasWorn)delete save.worn[s];addGear(s,r+1)}

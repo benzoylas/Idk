@@ -73,7 +73,7 @@ for(const o of allCards())if(o.t==='perk'||o.t==='p'||(o.t==='stat'&&o.r===4)){c
 // ---- Gear ----
 A('Gear','Open the Chest Menu',()=>chestMenu(),false);T('Gear','free','Free shop');
 for(const s in SLOTS)RAR.forEach((r,i)=>A('Gear',`${r} ${SLOTS[s]}`,()=>addGear(s,i),false));
-BOXES.forEach((b,i)=>{for(const n of[1,10,100])A('Gear',`Open ${b.n} ×${n}`,()=>{for(let j=0;j<n;j++)addGear(pick(Object.keys(SLOTS)),roll(b.o))},false)});
+BOXES.forEach((b,i)=>{for(const n of[1,10,100])A('Gear',`Open ${b.n} ×${n}`,()=>{for(let j=0;j<n;j++)addGear(b.slot||pick(Object.keys(SLOTS)),roll(b.o))},false)});
 A('Gear','Full Mythic set',()=>Object.keys(SLOTS).forEach(s=>addGear(s,5)),false);A('Gear','Merge everything',merge,false);A('Gear','Delete all gear',()=>{save.gear=[];save.worn={}},false);
 // ---- Account ----
 N('Account','Coins',()=>Math.floor(save.coins),v=>save.coins=v);
@@ -256,3 +256,4 @@ cvs.addEventListener('pointerdown',e=>{
 });
 applyLooks();
 $('#cheatBtn').onclick=()=>{Snd.init();if(state==='cheat')cheatExit();else cheatMenu()};
+for(const[k,c]of Object.entries(CHESTS)){A('Loot',`Drop ${c.n}`,()=>dropChest(k));A('Loot',`Drop 10 × ${c.n}`,()=>{for(let i=0;i<10;i++)dropChest(k,G.x+rand(-200,200),G.y+rand(-300,300))});A('Loot',`Open ${c.n} now`,()=>{G.chestTier=k;cheatExit(runChest)})}
