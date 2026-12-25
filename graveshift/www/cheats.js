@@ -83,7 +83,7 @@ A('Account','Max all talents',()=>Object.keys(TALENTS).forEach(k=>save.talents[k
 A('Account','Unlock all chapters',()=>save.unlocked=2,false);A('Account','Lock chapters',()=>{save.unlocked=save.chapter=0},false);A('Account','Unlock all pets',()=>save.pets=Object.keys(PETS),false);
 A('Account','Claim every award',()=>{for(const a of AWARDS)if(!save.claimed.includes(a.id)){save.claimed.push(a.id);save.coins+=a.pay}},false);A('Account','Reset awards',()=>save.claimed=[],false);
 A('Account','Reset daily paycheck',()=>save.daily=0,false);A('Account','Unlock absolutely everything',()=>{save.coins+=1e9;save.unlocked=2;save.pets=Object.keys(PETS);Object.keys(TALENTS).forEach(k=>save.talents[k]=20);Object.keys(SLOTS).forEach(s=>addGear(s,5))},false);
-A('Account','ERASE SAVE',()=>{if(confirm('Erase your save?')){save=Object.assign(fresh(),{cheatData:save.cheatData})}},false);
+A('Account','Reset all progress',()=>resetScreen(),false);
 // ---- Stats ----
 for(const[k,n]of Object.entries({kills:'Lifetime kills',runs:'Lifetime runs',bosses:'Bosses beaten',level:'Highest level',combo:'Best combo',time:'Longest shift (s)',chests:'Chests grabbed'}))N('Stats',n,()=>save.life[k],v=>save.life[k]=v);
 N('Stats','Best time (s)',()=>save.best,v=>save.best=v);N('Stats','Daily streak',()=>save.streak,v=>save.streak=v);
@@ -209,7 +209,7 @@ drawWorldExtras=function(){
 const hudBase=hud;hud=function(){if(!cheats.nohud)hudBase()};
 let fpsT=0,fpsN=0,fps=0;
 const drawBase=draw;
-draw=function(){Z=Math.min(W,H)/440*cheats.zoom;drawBase();fpsN++;const n=performance.now();if(n-fpsT>500){fps=Math.round(fpsN*1000/(n-fpsT));fpsN=0;fpsT=n}if(cheats.fps)label('FPS '+fps,W/2,74,12,'#63e86a');
+draw=function(){Z=Math.min(W,H)/440*cheats.zoom;drawBase();fpsN++;const n=performance.now();perfTick(n);if(n-fpsT>500){fps=Math.round(fpsN*1000/(n-fpsT));fpsN=0;fpsT=n}if(cheats.fps)label('FPS '+fps,W/2,74,12,'#63e86a');
   const want=state==='play';if(want!==slow.q){slow.q=want;quickBar()}};
 const weaponsBase=weapons;
 weapons=function(dt,s){const all=G.w,on={};for(const k in all)if(!cheats.off[k])on[k]=all[k];G.w=on;weaponsBase(dt,s);G.w=all};

@@ -26,7 +26,7 @@ runChest=function(){
 const updateChest=update;
 update=function(dt){
   // remember which chest was touched, then scatter new ones around the map
-  for(const i of G.items)if(i.k==='chest'){i.tier=i.tier||rollChest();if(Math.hypot(i.x-G.x,i.y-G.y)<34)G.chestTier=i.tier}
+  for(const i of G.items)if(i.k==='chest'){i.tier=i.tier||rollChest()}
   updateChest(dt);if(!G||state==='over'||cheats.nospawn||cheats.noevents)return;
   G.nextChest=G.nextChest??25;if(G.t>G.nextChest){G.nextChest=G.t+34-5*pk('hoarder');const a=rand(0,6.283),tier=rollChest();dropChest(tier,G.x+Math.cos(a)*230,G.y+Math.sin(a)*230);FX.say(CHESTS[tier].n.toUpperCase(),'A chest landed nearby','#ffd75e')}
 };

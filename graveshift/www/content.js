@@ -123,5 +123,5 @@ function info(o){
   if(o.t==='mod')return{i:o.k,c:'#b35cf0',t:`${WEAPONS[o.k].n}: ${MODS[o.m].n} ${mod(o.k,o.m)+1}`,d:MODS[o.m].d};
   if(o.t==='perk')return{i:'perk',c:'#f5a623',t:`${PERKS[o.k][0]} ${pk(o.k)?pk(o.k)+1:''}`,d:PERKS[o.k][1]};
   if(o.t==='abil')return{i:'abil_'+o.k,c:'#ff4f6d',t:up(ABIL[o.k].n,G.abil[o.k]),d:'Ability button · '+ABIL[o.k].d};
-  const S=STATS[o.k];return{i:'stat',c:RCOL[o.r+(o.r>0?1:0)],t:`${RAR[o.r+(o.r>0?1:0)]} ${S[0]}`,d:`+${Math.round(S[1]*RMULT[o.r]*1000)/10}% ${S[2]}`};
+  const S=STATS[o.k];return{i:'stat',c:RCOL[o.r+(o.r>0?1:0)],t:`${RAR[o.r+(o.r>0?1:0)]} ${S[0]}`,d:o.k==='regen'?`+${Math.round(S[1]*RMULT[o.r]*10)/10} ${S[2]}`:`+${Math.round(S[1]*RMULT[o.r]*1000)/10}% ${S[2]}`};
 }

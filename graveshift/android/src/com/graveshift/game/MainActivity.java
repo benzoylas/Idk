@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
 
     // Back pauses a run; anywhere else it leaves the app.
     @Override public void onBackPressed() {
-        web.evaluateJavascript("state==='play'?(pauseScreen(),true):false", new android.webkit.ValueCallback<String>() {
+        web.evaluateJavascript("appBack()", new android.webkit.ValueCallback<String>() {
             @Override public void onReceiveValue(String handled) {
                 if (!"true".equals(handled)) finish();
             }

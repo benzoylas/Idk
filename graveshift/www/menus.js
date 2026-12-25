@@ -1,6 +1,6 @@
 'use strict';
 const ui=$('#ui');
-SPR.heroes=HEROES.map(h=>[0,1,2,3].map(f=>hero(f,h.c,h.hat)));
+SPR.heroes=HEROES.map(h=>Array.from({length:8},(_,f)=>hero(f/2,h.c,h.hat)));
 if(!HEROES[save.hero])save.hero=0;
 const abar=$('#abil');let abKey='';
 for(const[i,k]of Object.keys(ABIL).entries())addEventListener('keydown',e=>{if(e.key===String(i+1))useAbility(k)});
@@ -42,7 +42,7 @@ function talents(){
 function pay(c){if(cheats.free)return true;if(save.coins<c)return false;save.coins-=c;return true}
 const BOXES=[{n:'Crate',cost:300,r:0,o:[70,25,5,0,0,0]},{n:'Locker',cost:1200,r:2,o:[20,40,30,9,1,0]},{n:'Vault',cost:4000,r:4,o:[0,15,45,30,9,1]}];
 function roll(odds){let x=Math.random()*odds.reduce((a,b)=>a+b);return odds.findIndex(v=>(x-=v)<0)}
-function addGear(slot,r){const it={id:save.id++,slot,r};save.gear.push(it);if(!save.worn[slot]||save.gear.find(g=>g.id===save.worn[slot]).r<r)save.worn[slot]=it.id;return it}
+function addGear(slot,r){const it={id:save.id++,slot,r};save.gear.push(it);if(save.gear.length>320)trimGear();if(!save.worn[slot]||save.gear.find(g=>g.id===save.worn[slot]).r<r)save.worn[slot]=it.id;return it}
 function tile(it,fn,extra=''){const b=el('button','tile',null,fn);b.style.borderColor=RCOL[it.r];b.append(icon(SPR.icons[it.slot]),el('span','',`${RAR[it.r]}<small>${SLOTS[it.slot]}${extra}</small>`));return b}
 function reveal(items,back){
   const g=el('div','grid');g.append(...items.slice(-40).map(it=>tile(it,()=>{})));
@@ -63,7 +63,7 @@ function gearScreen(){
   const sorted=save.gear.slice().sort((a,b)=>b.r-a.r).slice(0,80);
   g.append(...sorted.map(it=>tile(it,()=>{save.worn[it.slot]=it.id;persist();gearScreen()},save.worn[it.slot]===it.id?' ✔':'')));
   screen(el('h2','','Gear'),el('p','',`Damage ×${m.atk.toFixed(2)} · HP ×${m.hp.toFixed(2)} · Speed ×${m.spd.toFixed(2)} · Coins ×${m.gold.toFixed(2)}`),
-    el('button','big green','Merge 3 matching items',()=>{merge();persist();gearScreen()}),
+    row(el('button','green','Merge 3 of a kind',()=>{merge();persist();gearScreen()}),el('button','blue','Equip best',()=>{equipBest();persist();gearScreen()})),
     sorted.length?g:el('p','','Nothing yet. Open a chest in the shop.'),el('button','big','Back',home));
 }
 function merge(){

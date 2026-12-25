@@ -23,7 +23,7 @@ const glowCache={};
 function glowImg(c){if(glowCache[c])return glowCache[c];const i=cv(64,64),g=i.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c);r.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=r;g.fillRect(0,0,64,64);return glowCache[c]=i}
 const glow=(x,y,r,c,a=.6)=>{ctx.globalAlpha=a;ctx.drawImage(glowImg(c),x-r,y-r,r*2,r*2);ctx.globalAlpha=1};
 const SPLAT=['#4f8f3a66','#5b3f6e66','#2f7a6e66','#8a2b3a55'];
-let vign=null,vkey='';
+const shade=document.createElement('div');shade.id='shade';document.body.insertBefore(shade,document.querySelector('#pauseBtn'));
 const FX={decals:[],corpses:[],banner:null,flash:0,flashC:'#fff',weather:[],
   reset(){this.decals=[];this.corpses=[];this.banner=null;this.flash=0;this.weather=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),s:rand(.5,1.5)}))},
   say(text,sub,c='#ffd75e'){this.banner={text,sub,c,t:2.4}},
@@ -41,16 +41,13 @@ const FX={decals:[],corpses:[],banner:null,flash:0,flashC:'#fff',weather:[],
   over(dt){
     for(const c of this.corpses){ctx.globalAlpha=Math.max(0,c.t/.45);sprite(c.img,c.x,c.y,c.w,c.flip,c.rot);ctx.globalAlpha=1}
     ctx.globalCompositeOperation='lighter';
-    for(const b of G.shots)glow(b.x,b.y,b.r*3.2,b.enemy?'#c040ff':b.k==='flame'?'#ff7a20':b.k==='rocket'?'#ff5a80':'#60c8ff',.35);
-    for(let i=0;i<G.items.length;i+=1){const o=G.items[i];if(o.k==='chest')glow(o.x,o.y,52+Math.sin(G.t*5)*8,'#ffc83b',.55);else if(o.k!=='gem'||o.v>=3)glow(o.x,o.y,22,o.k==='heart'?'#ff5070':o.k==='gem'?'#60ff90':'#ffd060',.45)}
-    for(const p of G.fx)if(!p.bolt&&!p.beam&&!p.ring)glow(p.x,p.y,p.r*4,p.c.length===7?p.c:'#ffffff',.3);
+    let lit=0;for(const b of G.shots){if(++lit>(PERF.lite?0:45))break;glow(b.x,b.y,b.r*3.2,b.enemy?'#c040ff':b.k==='flame'?'#ff7a20':b.k==='rocket'?'#ff5a80':'#60c8ff',.35)}
+    for(let i=0;i<G.items.length;i+=1){const o=G.items[i];if(PERF.lite&&o.k!=='chest')continue;if(o.k==='chest')glow(o.x,o.y,52+Math.sin(G.t*5)*8,'#ffc83b',.55);else if(o.k!=='gem'||o.v>=3)glow(o.x,o.y,22,o.k==='heart'?'#ff5070':o.k==='gem'?'#60ff90':'#ffd060',.45)}
     for(const d of G.drops)if(d.k==='hole')glow(d.x,d.y,d.r,'#8030c0',.4);
     ctx.globalCompositeOperation='source-over';
   },
   screen(){
-    const key=W+'x'+H+':'+G.ch;
-    if(key!==vkey){vkey=key;vign=cv(W,H);const g=vign.getContext('2d'),r=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.34,W/2,H/2,Math.hypot(W,H)*.58);r.addColorStop(0,'#05061000');r.addColorStop(1,['#050610cc','#04120ccc','#12062acc'][G.ch]);g.fillStyle=r;g.fillRect(0,0,W,H)}
-    ctx.drawImage(vign,0,0,W,H);
+    shade.className='ch'+G.ch;
     const t=G.t;
     for(const p of this.weather){
       if(G.ch===0){const x=(p.x*W+t*40*p.s)%W,y=(p.y*H+t*560*p.s)%H;ctx.strokeStyle='#bcd2ff3c';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y-15*p.s);ctx.stroke()}

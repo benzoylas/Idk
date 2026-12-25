@@ -9,6 +9,9 @@ function art(size,draw,outline=3){
   const gr=g.createLinearGradient(S*.2,S*.12,S*.8,S*.9);gr.addColorStop(0,'rgba(255,250,225,.38)');gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(.6,'rgba(30,10,60,0)');gr.addColorStop(1,'rgba(30,10,60,.42)');
   g.fillStyle=gr;g.fillRect(0,0,S,S);
   const tint=c=>{const s=cv(S,S),q=s.getContext('2d');q.drawImage(a,0,0);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,S,S);return s};
+  // a crisp highlight along the top-left edge and a hard shadow along the bottom-right
+  const edge=(col,dx,dy,al)=>{const e=tint(col),q=e.getContext('2d');q.globalCompositeOperation='destination-out';q.drawImage(a,dx,dy);g.globalAlpha=al;g.drawImage(e,0,0);g.globalAlpha=1};
+  edge('#1c0a38',-S*.035,-S*.055,.34);edge('#fffdf0',S*.025,S*.038,.6);
   const ink=tint(INK),o=cv(S,S),r=o.getContext('2d');
   for(let i=0;i<16;i++){const t=i/16*6.283;r.drawImage(ink,Math.cos(t)*outline*2,Math.sin(t)*outline*2)}
   r.drawImage(a,0,0);o.base=size;return o;
@@ -24,7 +27,7 @@ function hero(f,coat='#e8872b',cap='#3f9e8f'){return art(96,g=>{
   R(g,-13+s*5,18,11,18-b,'#2b3550');R(g,3-s*5,18,11,18-b,'#232c44');
   R(g,-15+s*5,32-b,15,8,'#6b4326');R(g,2-s*5,32-b,15,8,'#59361e');
   R(g,-18,-2-b,36,26,coat,10);R(g,8,0-b,10,22,'#0003',6);
-  R(g,-18,10-b,36,6,'#ffe27a',1);
+  R(g,-18,10-b,36,6,'#ffe27a',1);R(g,-18,17-b,36,5,'#4a3324',2);R(g,-4,16-b,9,7,'#ffd75e',2);L(g,'#0004',2,[0,1-b,0,10-b]);R(g,-13,1-b,8,6,'#fff',1.5);R(g,-11.5,3-b,5,1.6,'#3f7fd0',0);
   E(g,-20,10-b+s*3,6,9,'#f2b88a');E(g,20,10-b-s*3,6,9,'#d99c70');
   E(g,0,-17-b,19,18,'#f2b88a');
   P(g,'#4a2c1c',[-19,-20-b,-21,-6-b,-13,-10-b,-12,-22-b]);
@@ -43,7 +46,7 @@ function zom(o){return f=>art(o.size||88,g=>{
   P(g,o.shirt,[-w,19-b,-6,25-b,-2,18-b,6,26-b,w,19-b]);
   L(g,dark,8,[w-4,4-b,w+13,3-b+s*3]);E(g,w+15,3-b+s*3,5,5,skin);
   L(g,skin,8,[-w+6,8-b,8,11-b-s*3]);E(g,11,11-b-s*3,5,5,skin);
-  E(g,2,-18-b,o.head||18,o.head||17,skin);E(g,-8,-12-b,5,4,dark);
+  R(g,-w,14-b,w*2,4,'#0003',1);E(g,-w+7,2-b,2,2,'#0005');E(g,2,-18-b,o.head||18,o.head||17,skin);E(g,-8,-12-b,5,4,dark);E(g,-13,-20-b,3.5,3,dark);L(g,'#3a1a2a',1.6,[9,-30-b,17,-27-b]);for(let k=0;k<3;k++)L(g,'#3a1a2a',1.2,[10+k*2.6,-31.5-b+k*1.1,10+k*2.6,-26.5-b+k*1.1]);E(g,9,-14-b,2.4,1.8,dark);L(g,dark,2.5,[-4,-28-b,5,-26-b]);L(g,dark,2.5,[9,-24.5-b,17,-26-b]);
   if(o.hair)P(g,o.hair,[-16,-24-b,-10,-40-b,-4,-32-b,3,-41-b,8,-33-b,17,-32-b,14,-26-b,-2,-30-b]);
   else{E(g,-3,-33-b,7,5,'#e98aa0');L(g,dark,2,[-8,-34-b,2,-32-b])}
   E(g,0,-20-b,6,6.5,'#fff7b0');E(g,13,-19-b,4.5,4.5,'#fff7b0');E(g,1,-20-b,2,2,'#b32035');E(g,13,-19-b,1.6,1.6,'#b32035');
@@ -127,10 +130,11 @@ RCOL.forEach(c=>SPR.chest.push(chestArt(c)));
  boss1:zom({skin:'#c9b7e8',dark:'#8a75b8',shirt:'#2c2440',pants:'#1d1a2c',w:21,head:20,size:210,extra:(g,b)=>{R(g,-17,-60-b,36,26,'#1d1a2c',3);R(g,-25,-37-b,52,8,'#1d1a2c',3);R(g,-17,-44-b,36,6,'#b35cf0',0)}}),
  boss2:zom({skin:'#ff9d8a',dark:'#c05a50',shirt:'#dfe8e4',pants:'#33465a',w:25,head:22,size:230,extra:(g,b)=>{for(const x of[-22,24]){E(g,x,-2-b,10,14,'#63e86a');R(g,x-6,-20-b,12,7,'#7d87a5')}E(g,1,-21-b,12,12,'#444c66');E(g,1,-21-b,7,7,'#63e86a')}})
  };
- for(const k in F)SPR.foes[k]=[0,1,2,3].map(F[k]);
- for(const[k,fn]of Object.entries({bat,ghost,spider,slime,skull}))SPR.foes[k]=[0,1,2,3].map(fn);
+ for(const k in F)SPR.foes[k]=Array.from({length:8},(_,i)=>F[k](i/2));
+ for(const[k,fn]of Object.entries({bat,spider,slime}))SPR.foes[k]=[0,1,2,3].map(fn);
+ for(const[k,fn]of Object.entries({ghost,skull}))SPR.foes[k]=Array.from({length:8},(_,i)=>fn(i/2));
  for(const k in SPR.foes)SPR.foes[k].forEach(i=>i.white=white(i));}
-for(let f=0;f<4;f++)SPR.hero.push(hero(f));
+for(let f=0;f<8;f++)SPR.hero.push(hero(f/2));
 function ground(i){
   const T=[['#3c4152','#444a5d','#353a4a'],['#2f4436','#385040','#293b30'],['#3a3450','#443c5e','#322d46']][i],c=cv(512,512),g=c.getContext('2d');
   g.fillStyle=T[0];g.fillRect(0,0,512,512);let n=7+i;const r=()=>(n=(n*9301+49297)%233280)/233280;

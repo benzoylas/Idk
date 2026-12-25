@@ -1,0 +1,57 @@
+@font-face{font-family:Game;src:url(font/game.ttf)}
+body{font-family:Game,system-ui,sans-serif;font-weight:400;letter-spacing:.3px}
+button,input{font-family:Game,system-ui,sans-serif}
+#ui{background:linear-gradient(rgba(16,13,38,.9),rgba(8,7,18,.95));padding-left:14px;padding-right:14px}
+body.title #ui{background:linear-gradient(rgba(14,10,34,.25),rgba(8,7,18,.72) 60%,rgba(8,7,18,.92))}
+button{border:2.5px solid #0a0814;border-radius:14px;background-color:#444d7a;background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.06) 48%,rgba(0,0,0,0) 52%);
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.28),0 4px 0 #0a0814,0 7px 14px rgba(0,0,0,.35);text-shadow:0 2px 0 #0a0814,1px 0 0 #0a0814,-1px 0 0 #0a0814;transition:transform .08s,filter .15s}
+button:active{transform:translateY(3px) scale(.985);box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),0 1px 0 #0a0814;filter:brightness(1.15)}
+.big{background-color:#f08c22;margin:11px 0;font-size:21px}.blue{background-color:#2f86dd}.green{background-color:#3faa47}.red{background-color:#cf3f54}
+.row{gap:8px;margin:9px 0}
+h1{font-size:54px;letter-spacing:1px;color:#c8ff5e;-webkit-text-stroke:9px #0a0814;paint-order:stroke fill;text-shadow:0 7px 0 #2b4a12}
+h2{font-size:24px;font-weight:400;color:#ffdf6a;-webkit-text-stroke:5px #0a0814;paint-order:stroke fill;margin:10px auto}
+p{color:#c3c9e8}
+.coins{display:flex;align-items:center;gap:8px;background:#0a0814cc;border:2.5px solid #ffcf3f;box-shadow:0 4px 0 #0a0814}
+.coins em,.price em{display:inline-block;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83b 55%,#c98a10);border:2px solid #0a0814;vertical-align:-3px}
+.card{background:linear-gradient(#333c68,#222847);border-radius:16px;padding:11px 12px;margin:9px 0;text-align:left}
+.card>canvas{width:54px;height:54px;background:radial-gradient(circle,#ffffff24,#0a081488);border-radius:13px;border:2px solid #0a0814;padding:2px}
+.card .grow{font-size:16px}.card small{font-family:system-ui,sans-serif;font-weight:600;font-size:12.5px;text-shadow:none;color:#c9d0ee;margin-top:2px}
+.card.pick{position:relative;overflow:visible;margin:16px 0 9px;border-color:var(--c);background:linear-gradient(105deg,color-mix(in srgb,var(--c) 38%,#222847),#222847 68%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 2px #0a0814,0 6px 0 #0a0814,0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.tag{position:absolute;top:-10px;right:12px;font-style:normal;font-size:10px;padding:2px 9px;border-radius:8px;background:var(--c);color:#fff;border:2px solid #0a0814}
+.card.pick.evo{animation:pop .22s ease-out backwards,shine 1.3s ease-in-out .3s infinite}@keyframes shine{50%{filter:brightness(1.3)}}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.box{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 8px 10px;border-color:#0a0814;background:linear-gradient(color-mix(in srgb,var(--c) 42%,#252b4e),#1d2240 75%)}
+.box canvas{width:74px;height:74px}.box .bn{font-size:14px;min-height:18px}.box small{font-size:11px;color:#c9d0ee}
+.odds{display:flex;width:100%;height:7px;border-radius:5px;overflow:hidden;border:1.5px solid #0a0814}.odds i{display:block;height:100%}
+.price{display:flex;gap:6px;align-items:center;justify-content:center;width:100%;margin-top:4px;padding:5px;border-radius:10px;background:#3faa47;border:2px solid #0a0814;font-size:15px}.price.no{background:#565d7d;color:#ffb3b3}
+.grid{gap:9px}.tile{border-width:3px;background-color:#2b3259;font-size:12px}.tile small{font-size:10px}
+.build{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;background:#0a081499;border-radius:16px;padding:10px;margin:8px 0;border:2px solid #ffffff14}
+.bi{position:relative;width:46px;height:46px;border-radius:11px;border:2.5px solid var(--c);background:#1d2240}.bi canvas{width:100%;height:100%}.bi b{position:absolute;right:-4px;bottom:-6px;font-weight:400;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000;color:#fff}
+.perks{font-family:system-ui,sans-serif;font-size:12px}.opt{font-size:13px;padding:8px 10px}
+.stage{height:168px;background:radial-gradient(46% 50% at 50% 58%,rgba(200,255,94,.32),transparent)}
+.stage::after{content:"";position:absolute;bottom:8px;width:150px;height:26px;border-radius:50%;background:radial-gradient(#0009,transparent 70%);z-index:-1}
+.stage canvas{width:156px;height:156px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}.stage .pet{width:76px;height:76px}
+.play{font-size:32px;padding:19px;background-color:#ff9a1f;border-radius:20px}
+.nav{background:linear-gradient(#232a4d,#10122a);border-top:3px solid #0a0814;box-shadow:0 -4px 14px #0008;padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:5px}
+.nav button{background-color:#323a64;font-size:11px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}.nav button.on{background-color:#ff9a1f;transform:translateY(-7px)}
+.nav canvas{width:32px;height:32px}
+#cheatBtn{background-color:#8a3ecb;right:10px;bottom:12px;font-size:14px}
+body.menu #cheatBtn{top:10px;bottom:auto}
+#pauseBtn{top:32px;right:10px;padding:5px 13px}
+#quick{top:118px}
+.ab{width:56px;height:56px;border:3px solid #0a0814;background-color:#d8415a}.ab span{text-shadow:0 2px 3px #000}
+.stats{border:2px solid #ffffff14}
+.ctl{background:linear-gradient(#2c345c,#20264a);border-radius:14px;padding:8px 10px;margin:8px 0}.ctl .grow{font-family:system-ui,sans-serif;font-weight:700;font-size:13.5px}
+.chead{background:linear-gradient(#1a1636,#14122af2)}.ctitle{color:#c8ff5e}.tabs{padding:8px 0 10px}
+.toast{bottom:96px}
+.wrap{animation:rise .16s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+/* menus sit above the in-run buttons */
+#ui.on{z-index:6}#cheatBtn{z-index:7}#ui.on~#quick,#ui.on~#cheatBtn~#quick{display:none}
+#ui.on.wide~#cheatBtn{display:none}
+#quick{top:232px}
+.reset{font-size:13px}
+#shade{position:fixed;inset:0;pointer-events:none;display:none}
+body:not(.title):not(.menu) #shade{display:block}
+#shade.ch0{background:radial-gradient(ellipse at center,transparent 48%,#050610c4 100%)}
+#shade.ch1{background:radial-gradient(ellipse at center,transparent 48%,#04120cc4 100%)}
+#shade.ch2{background:radial-gradient(ellipse at center,transparent 48%,#12062ac4 100%)}

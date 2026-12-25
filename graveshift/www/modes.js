@@ -110,14 +110,14 @@ home=function(){
   const stage=el('div','stage');const h=icon(SPR.heroes[save.hero][0]);h.className='bob';stage.append(h);
   if(save.pet!=='none'){const p=icon(SPR.icons[save.pet]);p.className='bob pet';stage.append(p)}
   const due=save.daily!==today();
-  screen(el('h1','','GRAVESHIFT'),el('div','coins',`🪙 ${Math.floor(save.coins).toLocaleString()}`),stage,
+  screen(el('h1','','GRAVESHIFT'),el('div','coins',`<em></em>${Math.floor(save.coins).toLocaleString()}`),stage,
     row(...HEROES.map((q,i)=>el('button',i===save.hero?'green':'',q.n,()=>{save.hero=i;home()}))),el('p','',HEROES[save.hero].b),
     row(el('button','','◀',()=>{save.chapter=Math.max(0,c-1);home()}),el('button','blue',`${c+1}. ${CHAPTERS[c].n}`),Object.assign(el('button','','▶',()=>{save.chapter=c+1;home()}),{disabled:c>=save.unlocked||c>=2})),
     row(Object.assign(el('button','',D.n,()=>{save.diff=(save.diff+1)%3;home()}),{style:`background-color:${D.c}`}),el('button',save.endless?'red':'',save.endless?'Mode: Endless':'Mode: Story',()=>{save.endless=!save.endless;home()})),
     el('button','big play','CLOCK IN',newRun),
     due&&el('button','big green','Claim daily paycheck',()=>{save.streak=save.daily===today()-1?save.streak+1:1;save.daily=today();const pay=500*Math.min(7,save.streak);save.coins+=pay;Snd.fx('lvl');home()}),
     n?el('button','big blue',`${n} award${n>1?'s':''} to collect`,()=>{navOn='Awards';awards()}):null,
-    row(el('button','',save.muted?'Sound: off':'Sound: on',()=>{Snd.muted=save.muted=!save.muted;home()})));
+    row(el('button','',save.muted?'Sound: off':'Sound: on',()=>{Snd.muted=save.muted=!save.muted;home()}),el('button','red reset','Reset all progress',()=>resetScreen())));
   persist();
 };
 function petScreen(){
