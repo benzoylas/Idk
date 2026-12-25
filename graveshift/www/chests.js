@@ -16,12 +16,12 @@ const dropChest=(tier,x=G.x+60,y=G.y)=>G.items.push({k:'chest',tier,x,y,v:1});
 runChest=function(){
   state='pause';Snd.fx('lvl');G.chests++;const tier=G.chestTier||rollChest(),C=CHESTS[tier],got=[];
   let n=C.up;if(n&&Math.random()<.12*pk('bonus'))n++;if(Math.random()<.08*pk('chestluck'))n+=2;
-  for(let i=0;i<n;i++){const pool=C.only&&allCards().filter(o=>C.only.includes(o.t)&&canTake(o));let o=pool&&pool.length?pick(pool):options(1)[0];if(o.t==='stat'&&o.r==null)o={t:'stat',k:o.k,r:rollRar()};got.push(o);apply(o)}
+  for(let i=0;i<n;i++){const pool=C.only&&allCards().filter(o=>C.only.includes(o.t)&&canTake(o));let o=pool&&pool.length?pick(pool):options(1)[0];if(o.t==='stat'&&o.r==null)o={t:'stat',k:o.k,r:rollRar()};got.push(cardFor(o));apply(o)}
   if(C.coins)G.coins+=C.coins;if(C.heal)G.hp=stat().max;if(C.cursed){addElite();addElite();addWave()}
   if(cheats.autochest){num(G.x,G.y-40,C.n,'#ffd75e');state='play';return}
   const box=icon(SPR.chest[C.c]);box.className='opening';
   screen(el('h2','',C.n),box,C.coins&&el('h2','',`+${C.coins} coins`),C.heal&&el('p','','Health restored'),C.cursed&&el('p','','Something heard that...'),
-    ...got.map((o,i)=>{const c=cardFor(o);c.style.animationDelay=(.55+i*.12)+'s';return c}),el('button','big','Grab it',resume));
+    ...got.map((c,i)=>{c.style.animationDelay=(.55+i*.12)+'s';return c}),el('button','big','Grab it',resume));
 };
 const updateChest=update;
 update=function(dt){
