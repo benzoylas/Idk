@@ -143,6 +143,7 @@ function cheatMenu(){
       el('button','big red','Reset all progress',()=>{if(confirm('Erase your save?')){save=fresh();persist();cheatBack=null;home()}})],
     Fun:()=>[row(tog('rainbow','Rainbow aura'),tog('bighead','Big head')),...pickv('size','Hero size',[.5,1,2,4])]
   };
+  Object.assign(pages,eventCheats(act,inRun,need));
   screen(el('h2','','Cheat Menu'),row(...Object.keys(pages).map(k=>el('button',k===tab?'green':'',k,()=>{tab=k;ui.scrollTop=0;cheatMenu()}))),
     ...pages[tab](),el('button','big','Close',()=>cheatBack()));
   ui.scrollTop=y;
