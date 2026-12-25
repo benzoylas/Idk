@@ -1,16 +1,28 @@
 'use strict';
 const ui=$('#ui');
+SPR.heroes=HEROES.map(h=>[0,1,2,3].map(f=>hero(f,h.c,h.hat)));
+if(!HEROES[save.hero])save.hero=0;
+const abar=$('#abil');let abKey='';
+for(const[i,k]of Object.keys(ABIL).entries())addEventListener('keydown',e=>{if(e.key===String(i+1))useAbility(k)});
+function syncAbilities(){
+  const on=state==='play'&&G;abar.style.display=on?'flex':'none';if(!on)return;
+  const keys=Object.keys(ABIL).filter(k=>G.abil[k]),sig=keys.join();
+  if(sig!==abKey){abKey=sig;abar.innerHTML='';for(const k of keys){const b=el('button','ab');b.dataset.k=k;b.append(icon(SPR.icons['abil_'+k]),el('span'));b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();useAbility(k)};abar.append(b)}}
+  for(const b of abar.children){const t=cheats.nocd?0:G.acd[b.dataset.k]||0;b.classList.toggle('cool',t>0);b.lastChild.textContent=t>0?Math.ceil(t):''}
+}
 function el(tag,cls,html,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(fn)e.onclick=()=>{Snd.init();fn()};return e}
 function icon(src){const c=cv(src.width,src.height);c.getContext('2d').drawImage(src,0,0);return c}
 function screen(...kids){ui.innerHTML='';const w=el('div','wrap');w.append(...kids.filter(Boolean));ui.append(w);ui.classList.add('on')}
 function row(...k){const r=el('div','row');r.append(...k);return r}
 function card(img,title,sub,fn,right){const b=el('button','card',null,fn);b.append(icon(img),el('div','grow',`${title}<small>${sub}</small>`));if(right)b.append(el('div','',right));return b}
+function cardFor(o,fn){const x=info(o),b=card(SPR.icons[x.i],x.t,x.d,fn);b.style.borderColor=x.c;b.style.background=`linear-gradient(100deg,${x.c}44,#222a45 60%)`;return b}
 function resume(){state='play';ui.classList.remove('on');joy=null}
 
 function home(){
   state='menu';G=null;$('#pauseBtn').style.display='none';const c=save.chapter;
-  const h=icon(SPR.hero[0]);h.style.cssText='display:block;width:130px;height:130px;margin:auto';
+  const h=icon(SPR.heroes[save.hero][0]);h.style.cssText='display:block;width:130px;height:130px;margin:auto';
   screen(el('h1','','GRAVESHIFT'),el('p','','Clock in. Survive 8 minutes. Beat the boss.'),h,
+    row(...HEROES.map((q,i)=>el('button',i===save.hero?'green':'',q.n,()=>{save.hero=i;home()}))),el('p','',HEROES[save.hero].b),
     el('h2','',`Coins ${save.coins.toLocaleString()}`),
     row(el('button','','◀',()=>{save.chapter=Math.max(0,c-1);home()}),el('button','blue',`${c+1}. ${CHAPTERS[c].n}`),
       Object.assign(el('button','','▶',()=>{save.chapter=c+1;home()}),{disabled:c>=save.unlocked||c>=2})),
@@ -61,21 +73,19 @@ function merge(){
       if(wasWorn)delete save.worn[s];addGear(s,r+1)}
   }
 }
-function info(o){
-  if(o.t==='w'){const l=G.w[o.k]?G.w[o.k].l:0,w=WEAPONS[o.k];return[`${w.n} ${l?'Lv '+(l+1):'<b style="color:#b6f35a">NEW</b>'}`,`${w.d}<br>Evolves with ${PASSIVES[w.need].n}`]}
-  if(o.t==='p'){const p=PASSIVES[o.k];return[`${p.n} ${lv(o.k)?'Lv '+(lv(o.k)+1):'<b style="color:#b6f35a">NEW</b>'}`,p.d]}
-  if(o.t==='evo')return[`<span style="color:#ffd75e">★ ${WEAPONS[o.k].evo}</span>`,`Evolve your ${WEAPONS[o.k].n}`];
-  return o.t==='heal'?['Snack Break','Restore all HP']:['Overtime Pay','+150 coins'];
-}
-function levelUp(){
-  state='pause';Snd.fx('lvl');
-  screen(el('h2','',`Level ${G.level}! Pick one`),...options().map(o=>card(SPR.icons[o.k],...info(o),()=>{apply(o);resume()})));
+function levelUp(keep){
+  state='pause';if(!keep)Snd.fx('lvl');
+  if(cheats.auto){apply(options()[0]);state='play';return}
+  const list=options();
+  screen(el('h2','',`Level ${G.level}! Pick one`),...list.map(o=>cardFor(o,()=>{apply(o);resume()})),
+    row(Object.assign(el('button','blue',`Reroll (${G.rerolls})`,()=>{G.rerolls--;levelUp(true)}),{disabled:G.rerolls<1}),
+      el('button','',`Skip (+25 coins)`,()=>{G.coins+=25;resume()})));
 }
 function runChest(){
-  state='pause';Snd.fx('lvl');
-  const n=Math.random()<.08?5:Math.random()<.25?3:1,list=[el('h2','','Supply chest!')],c=icon(SPR.chest[n>3?5:n>1?4:2]);
+  state='pause';Snd.fx('lvl');const j=1+.6*pk('chestluck');
+  const n=Math.random()<.08*j?5:Math.random()<.25*j?3:1,list=[el('h2','','Supply chest!')],c=icon(SPR.chest[n>3?5:n>1?4:2]);
   c.style.cssText='display:block;width:130px;height:130px;margin:auto';list.push(c);
-  for(let i=0;i<n;i++){const o=options()[0];list.push(card(SPR.icons[o.k],...info(o)));apply(o)}
+  for(let i=0;i<n;i++){const o=options(1)[0];list.push(cardFor(o));apply(o)}
   screen(...list,el('button','big','Grab it',resume));
 }
 function endRun(won){
@@ -87,32 +97,55 @@ function endRun(won){
     el('button','big','Again',newRun),el('button','big blue','Home',home));
 }
 function pauseScreen(){
-  state='pause';screen(el('h2','','Paused'),el('button','big','Resume',resume),el('button','big red','Quit run',()=>endRun(false)));
+  state='pause';const have=[...Object.keys(G.w).map(k=>`${wname(k)} ${G.w[k].l}${Object.entries(G.mods[k]||{}).map(([a,b])=>` · ${MODS[a].n} ${b}`).join('')}`),...Object.keys(G.p).map(k=>`${PASSIVES[k].n} ${G.p[k]}`),...Object.keys(G.perks).map(k=>`${PERKS[k][0]} ${G.perks[k]}`)];
+  screen(el('h2','','Paused'),el('p','',have.join('<br>')),el('button','big','Resume',resume),el('button','big red','Quit run',()=>endRun(false)));
 }
 $('#pauseBtn').onclick=()=>{if(state==='play')pauseScreen()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play')pauseScreen();Snd.ctx&&Snd.ctx.suspend()}else Snd.ctx&&Snd.ctx.resume()});
 
 // ---- cheat menu ----
-let cheatBack=null;
+let cheatBack=null,tab='Player',cardTab='w';
 function cheatMenu(){
   if(!cheatBack){const prev=state,html=[...ui.childNodes],on=ui.classList.contains('on');
     cheatBack=()=>{cheatBack=null;if(prev==='play')resume();else if(prev==='menu')home();else{state=prev;ui.innerHTML='';ui.append(...html);ui.classList.toggle('on',on)}};}
   if(state==='play')state='pause';
-  const inRun=!!G&&state!=='over';
-  const tog=(k,n)=>el('button',cheats[k]?'green':'',`${n}: ${cheats[k]?'ON':'off'}`,()=>{cheats[k]=!cheats[k];cheatMenu()});
-  const act=(n,fn)=>el('button','blue',n,()=>{fn();persist();cheatMenu()});
-  screen(el('h2','','Cheat Menu'),row(tog('god','God mode'),tog('onehit','One-hit kill'),tog('fast','Super speed'),tog('vacuum','Auto-collect'),tog('free','Free shop')),
-    el('button','big green','Chest Menu',chestMenu),
-    row(act('+100k coins',()=>save.coins+=100000),act('Max talents',()=>Object.keys(TALENTS).forEach(k=>save.talents[k]=20)),act('Unlock chapters',()=>save.unlocked=2)),
-    inRun?el('h2','','This run'):el('p','','Start a run to get the in-game cheats.'),
-    inRun&&row(act('+1 level',()=>{G.level++;G.pending++}),act('+10 levels',()=>{G.level+=10;G.pending+=10}),
-      act('Max weapons',()=>{const keep=Object.keys(G.w);for(const k in WEAPONS)if(keep.length<6&&!keep.includes(k))keep.push(k);for(const k of keep){G.w[k]=G.w[k]||{evo:false,t:0};G.w[k].l=5;G.p[WEAPONS[k].need]=5}G.pending=0}),
-      act('All 8 weapons',()=>{for(const k in WEAPONS)G.w[k]={l:5,evo:true,t:0};for(const k in PASSIVES)G.p[k]=5;G.pending=0}),
-      act('Evolve owned',()=>{for(const k in G.w)Object.assign(G.w[k],{l:5,evo:true})}),
-      act('Full HP',()=>G.hp=stat().max),act('Kill all',()=>G.foes.forEach(f=>{if(!f.last)kill(f)})),
-      act('Skip 1 min',()=>G.t+=60),act('Spawn boss',()=>addBoss(Math.min(2,G.boss),false)),
-      act('Drop chest',()=>G.items.push({k:'chest',x:G.x+50,y:G.y,v:1}))),
-    el('button','big','Close',()=>cheatBack()));
+  const inRun=!!G&&state!=='over',y=ui.scrollTop;
+  const again=()=>{persist();cheatMenu()};
+  const tog=(k,n)=>el('button',cheats[k]?'green':'',`${n}: ${cheats[k]?'ON':'off'}`,()=>{cheats[k]=!cheats[k];again()});
+  const act=(n,fn)=>el('button','blue',n,()=>{fn();again()});
+  const pickv=(k,n,vals)=>[el('p','',n),row(...vals.map(v=>el('button',cheats[k]===v?'green':'',k==='extra'?'+'+v:'×'+v,()=>{cheats[k]=v;again()})))];
+  const need=()=>[el('p','','Start a run first to use these.'),el('button','big','Start run now',()=>{cheatBack=null;newRun();cheatMenu()})];
+  const spawn=(type,n)=>{const hs=CHAPTERS[G.ch].hp*(1+G.t/110);for(let i=0;i<n;i++)addFoe(type,hs)};
+  const pages={
+    Player:()=>[row(tog('god','God mode'),tog('onehit','One-hit kill'),tog('fast','Super speed'),tog('vacuum','Auto-collect'),tog('nocd','No cooldowns'),tog('auto','Auto-pick levels')),
+      ...pickv('dmg','Damage',[1,2,5,10,100]),...pickv('area','Attack size',[1,1.5,2,3]),...pickv('speed','Move speed',[.5,1,1.5,2]),...pickv('cool','Cooldown',[1,.5,.25]),...pickv('extra','Extra projectiles',[0,2,5,12])],
+    World:()=>[row(tog('freeze','Freeze enemies'),tog('nospawn','Stop spawns'),tog('nonum','Hide damage numbers')),
+      ...pickv('rate','Spawn rate',[.5,1,3,10]),...pickv('time','Game speed',[.5,1,2,3]),
+      ...(!inRun?need():[el('h2','','Spawn 10'),row(...Object.keys(FOES).map(k=>act(k,()=>spawn(k,10)))),
+        row(act('Spawn boss',()=>addBoss(Math.min(2,G.boss),false)),act('Kill all',()=>G.foes.forEach(f=>{if(!f.last)kill(f)})),act('Clear screen',()=>{G.foes=[];G.shots=[];G.drops=[];G.bossUp=null}),
+          act('Skip 1 min',()=>G.t+=60),act('Skip to final boss',()=>{G.t=479;G.boss=2}),act('Win run',()=>{cheatBack=null;endRun(true)})),
+        row(...['chest','heart','magnet','bomb','coin'].map(k=>act('Drop '+k,()=>G.items.push({k,x:G.x+60,y:G.y,v:1})))),
+        row(...CHAPTERS.map((c,i)=>act('Map: '+c.n,()=>{G.ch=i;tiles[i]=tiles[i]||ground(i)})))])],
+    Upgrades:()=>!inRun?need():[
+      row(act('+1 level',()=>{G.level++;G.pending++}),act('+10 levels',()=>{G.level+=10;G.pending+=10}),act('+100 rerolls',()=>G.rerolls+=100),act('Full HP',()=>G.hp=stat().max),
+        act('No slot limit',()=>G.slots=99),act('6 card choices',()=>G.choices=6),
+        act('All weapons',()=>{G.slots=99;for(const k in WEAPONS)G.w[k]=G.w[k]||{l:5,evo:false,t:0}}),
+        act('Evolve owned',()=>{for(const k in G.w)Object.assign(G.w[k],{l:5,evo:true})}),
+        act('All abilities',()=>{for(const k in ABIL)G.abil[k]=5}),
+        act('MAX EVERYTHING',()=>{G.slots=99;G.pending=0;for(const o of allCards()){if(o.t==='w'){G.w[o.k]=G.w[o.k]||{t:0,evo:false};G.w[o.k].l=5}else if(o.t==='evo')G.w[o.k].evo=true;else if(o.t==='p')G.p[o.k]=5;else if(o.t==='mod'){G.mods[o.k]=G.mods[o.k]||{};G.mods[o.k][o.m]=MODS[o.m].max}else if(o.t==='perk'&&o.k!=='reroll'&&o.k!=='banker')G.perks[o.k]=PERKS[o.k][2];else if(o.t==='abil')G.abil[o.k]=5;else if(o.t==='stat'&&o.r===4&&o.k!=='armor'&&o.k!=='cd')G.stats[o.k]=STATS[o.k][1]*10}G.hp=stat().max}),
+        act('Reset upgrades',()=>{const k=HEROES[save.hero].w;Object.assign(G,{w:{[k]:{l:1,evo:false,t:0}},p:{},mods:{},perks:{},stats:{},abil:{dash:1},drops:[],slots:6,choices:3})})),
+      el('h2','','Give any card (tap to add)'),
+      row(...Object.entries({w:'Weapons',p:'Passives',mod:'Mods',perk:'Perks',abil:'Abilities',stat:'Stats',evo:'Evolutions'}).map(([k,n])=>el('button',cardTab===k?'green':'',n,()=>{cardTab=k;cheatMenu()}))),
+      ...allCards().filter(o=>o.t===cardTab&&(cardTab!=='stat'||o.r===4)&&(cardTab!=='mod'||G.w[o.k])).map(o=>cardFor(o,()=>{if(o.t==='mod'&&!G.w[o.k])return;apply(o);cheatMenu()}))],
+    Chests:()=>[el('button','big green','Chest Menu',chestMenu),el('p','','Open any chest free, or give yourself any gear.'),row(tog('free','Free shop'))],
+    Account:()=>[row(act('+100k coins',()=>save.coins+=100000),act('+10M coins',()=>save.coins+=1e7),act('0 coins',()=>save.coins=0),act('Max talents',()=>Object.keys(TALENTS).forEach(k=>save.talents[k]=20)),act('Unlock chapters',()=>save.unlocked=2),
+      act('Full Mythic gear',()=>Object.keys(SLOTS).forEach(s=>addGear(s,5))),act('Merge all gear',merge)),
+      el('button','big red','Reset all progress',()=>{if(confirm('Erase your save?')){save=fresh();persist();cheatBack=null;home()}})],
+    Fun:()=>[row(tog('rainbow','Rainbow aura'),tog('bighead','Big head')),...pickv('size','Hero size',[.5,1,2,4])]
+  };
+  screen(el('h2','','Cheat Menu'),row(...Object.keys(pages).map(k=>el('button',k===tab?'green':'',k,()=>{tab=k;ui.scrollTop=0;cheatMenu()}))),
+    ...pages[tab](),el('button','big','Close',()=>cheatBack()));
+  ui.scrollTop=y;
 }
 let cheatRar=5;
 function chestMenu(){
