@@ -1,0 +1,59 @@
+== LOUDNESS / CLIPPING
+length 90.12s  integrated -7.0 LUFS  true peak -1.01 dBTP  sample peak -1.31 dBFS
+samples at peak 0.003%  longest flat run 4  limiter: >1dB GR 2.5% of time, max -2.1 dB
+section   LUFS  crest  width   sub 20-60  bass 60-120  lowmid 120-350  mid 350-1.5k  pres 1.5-5k  air 5-16k
+intro     -14.6  15.8   -6.1       -13.0        -20.5            -5.6          -2.4        -11.3      -16.3
+drop1      -6.4   6.8  -11.8        -4.2         -6.6            -8.1          -8.1        -12.4      -14.5
+drop1b     -6.4   6.5  -13.8        -4.2         -5.2            -8.4          -9.5        -14.5      -15.2
+break     -15.1  15.1   -5.3       -11.6        -18.4            -5.2          -2.4        -13.8      -31.5
+build     -12.4  14.8   -6.9       -55.1        -42.6            -6.2          -3.1         -8.5       -9.0
+drop2      -6.0   6.6  -12.7        -4.9         -5.4            -8.3          -8.7        -12.3      -13.7
+halftime   -6.6   6.2  -13.2        -3.2         -6.0            -9.5          -9.6        -15.1      -17.5
+final      -5.9   6.4  -11.9        -5.4         -4.7            -8.5          -8.5        -12.6      -14.2
+outro      -7.6   7.8  -11.2        -3.5         -7.3            -9.7          -7.4        -12.7      -15.5
+
+== STEM LEVELS (LUFS, premaster)
+             sub   grit   clap   perc   hats   lead   bell    vox    pad     fx
+intro          -      -      -  -21.3      -  -19.6      -  -18.9  -27.3  -25.9
+drop1      -12.2  -12.6  -13.0  -18.6  -21.9  -12.9      -  -18.2      -  -18.8
+drop1b     -11.3  -11.8  -13.0  -18.4  -19.4  -13.8      -  -14.4      -  -20.3
+break          -      -      -  -23.1  -48.3  -40.3  -21.8  -19.8  -22.4  -23.3
+build          -      -      -  -19.8      -  -19.5  -58.6  -14.8  -35.1  -23.3
+drop2      -11.7  -12.1  -13.0  -19.6  -18.3  -13.0  -17.7  -18.7      -  -17.7
+halftime   -11.5  -12.0  -11.8  -18.1  -24.6  -14.4  -30.4  -18.3      -  -21.4
+final      -11.2  -11.5  -13.5  -18.7  -18.0  -12.5  -19.1  -17.9      -  -19.8
+outro      -12.4  -12.9  -12.9  -29.6  -23.2  -13.5  -33.5  -18.5      -  -21.0
+
+== LOW END
+correlation <120Hz in drop: 0.9999   mono fold-down change: -0.4 LU
+drop1     sub peak  55.2 Hz  phone-speaker sim (HP250)  -9.2 LUFS  120-400Hz envelope dips -10.4 dB (near 0 = mush)
+drop1b    sub peak  56.5 Hz  phone-speaker sim (HP250) -10.1 LUFS  120-400Hz envelope dips -11.8 dB (near 0 = mush)
+drop2     sub peak  56.5 Hz  phone-speaker sim (HP250)  -8.9 LUFS  120-400Hz envelope dips -10.2 dB (near 0 = mush)
+halftime  sub peak  55.2 Hz  phone-speaker sim (HP250) -10.8 LUFS  120-400Hz envelope dips -9.6 dB (near 0 = mush)
+final     sub peak  55.2 Hz  phone-speaker sim (HP250)  -8.9 LUFS  120-400Hz envelope dips -11.3 dB (near 0 = mush)
+
+== HOOK AUDIBILITY  (hook stems vs everything else, 0.5-5 kHz, 50ms frames)
+intro     median  10.9 dB   frames where hook is buried (<-6 dB):  0.0%
+drop1     median   7.6 dB   frames where hook is buried (<-6 dB):  0.7%
+drop1b    median   7.0 dB   frames where hook is buried (<-6 dB):  2.4%
+break     median   3.1 dB   frames where hook is buried (<-6 dB):  3.7%
+build     median   6.0 dB   frames where hook is buried (<-6 dB):  0.0%
+drop2     median   3.2 dB   frames where hook is buried (<-6 dB):  1.5%
+halftime  median   5.0 dB   frames where hook is buried (<-6 dB):  4.0%
+final     median   3.0 dB   frames where hook is buried (<-6 dB):  4.4%
+outro     median  12.8 dB   frames where hook is buried (<-6 dB):  1.6%
+
+== TIMING (measured on audio vs grid)
+kick: 158 hits  mean +0.12 ms  sd 0.02  worst +0.20
+clap: 115 hits  mean +1.04 ms  sd 0.11  worst +1.28
+drop 1 lands at 7.38s, drop 2 at 48.00s
+gap 7.04-7.38s (345 ms): RMS -93 dBFS
+gap 47.65-48.00s (345 ms): RMS -92 dBFS
+gap 69.95-70.15s (207 ms): RMS -57 dBFS
+
+== REPETITION (bar-to-bar similarity of log-spectrogram, 1.0 = identical)
+drop1 first 4 vs next 4    0.93
+drop1 vs drop1b            0.77
+drop1 vs drop2             0.71
+drop1 vs final             0.75
+drop2 vs final(2nd half)   0.69

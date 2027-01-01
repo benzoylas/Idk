@@ -1,4 +1,7 @@
-"""render.py <version-tag>: build the track, master it, write WAV + stems for analysis."""
+"""render.py <output-prefix>: build and master the track.
+
+Writes <prefix>.wav plus a stems file that analyze.py and slowed.py read.
+"""
 import pickle
 import sys
 from song import *
@@ -10,5 +13,6 @@ if __name__ == "__main__":
     y, g = master(pre)
     save(out + ".wav", y)
     np.savez(out + "_stems.npz", pre=pre.astype("f4"), gain=g.astype("f4"), **{k: v.astype("f4") for k, v in o.items()})
-    pickle.dump((t.events, mutes, SECTIONS), open(out + "_meta.pkl", "wb"))
-    print("rendered", y.shape[1] / SR, "s; max limiter GR", round(20 * np.log10(g.min()), 1), "dB")
+    with open(out + "_meta.pkl", "wb") as f:
+        pickle.dump((t.events, mutes, SECTIONS), f)
+    print(f"rendered {y.shape[1] / SR:.2f} s; deepest limiter dip {20 * np.log10(g.min()):.1f} dB")

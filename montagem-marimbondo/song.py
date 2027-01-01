@@ -62,11 +62,14 @@ def beat_a(t, b, turn, busy=False):
     claps(t, b, (3, 6, 12))
 
 
-def beat_b(t, b, turn):
+def beat_b(t, b, turn, gallop=False):
     """four on the floor | clap 3 6 11 14"""
-    roots = ((A1, A1, A1, G1), (Bb1, Bb1, A1, A1), (A1, A1, A1, C2), (D2, C2, Bb1, A1))[turn]
+    roots = ((A1, A1, A1, A1), (A1, Bb1, A1, D2), (A1, A1, A1, C2), (A1, C2, Bb1, A1))[turn]
     for i, f in enumerate(roots):
         t.k(b, 4 * i, f, 2.7, decay=.24)
+    if gallop:
+        for s in (13, 14, 15):
+            t.k(b, s, A1, .9, decay=.12, g=.9)
     claps(t, b, (3, 6, 11, 14))
 
 
@@ -74,12 +77,12 @@ def beat_c(t, b, turn):
     """climax: the 808 plays the hook in unison with the lead, claps go to a plain backbeat"""
     riff = ((A1, A1, Eb2, D2, C2, A1), (A1, A1, Eb2, D2, midi(41), midi(40)), (A1, A1, Eb2, D2, C2, A1), (midi(40), Eb2, D2, C2, Bb1, A1))[turn]
     for s, f, d in zip((0, 3, 6, 8, 10, 12), riff, (2.5, 2.5, 1.6, 1.6, 1.6, 3.4)):
-        t.k(b, s, f, d, E1 if (turn == 1 and s == 12) else None, .4, decay=.28)
+        t.k(b, s, f, d, E1 if (turn == 1 and s == 12) else None, .4, decay=.26, g=.88)
     claps(t, b, (4, 12))
     claps(t, b, (7, 15), .45)
 
 
-def sung(t, b, notes, g=.62, seed=0):
+def sung(t, b, notes, g=.46, seed=0):
     for s, syl, m, st in notes:
         for det, p, gg in ((1, 0, 1), (1.007, -.7, .6), (.993, .7, .6)):
             t.add("vox", voice(syl, midi(m) * det, sing=True, stretch=st, seed=s + int(p * 10) + 20 + seed), b, s, g * gg, p)
@@ -106,8 +109,8 @@ def build():
     for s in np.arange(4, 8, .5):
         t.add("perc", conga(200 + 25 * s), 3, s, .6)
     t.add("fx", S.riser(1.5 * BAR, 1, pitch=45, gate_hz=1 / (2 * STEP)), 2, 0, .9)
-    t.add("vox", gang("vai", 235, seed=3), 3, 8.6, 1.15)
-    mutes.append(((3 * 16 + 12.6) * STEP, 4 * BAR - .001))
+    t.add("vox", gang("toma", 200, seed=3), 3, 9, 1.2)
+    mutes.append(((3 * 16 + 13) * STEP, 4 * BAR - .001))
 
     # --------------------------------------------------------------- drop 1
     for b in range(4, 12):
@@ -121,7 +124,7 @@ def build():
     t.add("fx", crash(2.4), 4, 0, .8)
     t.add("fx", S.impact(1), 4, 0, .5)
     t.stutter(7, 12, 4, 1, ("lead",))
-    t.add("vox", gang("toma", 220, seed=5), 7, 12, .9)
+    t.add("vox", gang("toma", 200, seed=3), 7, 12, .9)
     # fill out of bar 11
     t.cut(11, 12, 4, ("sub", "grit", "hats"))
     for s, f in ((12, 330), (13, 290), (14, 240), (14.5, 220), (15, 190), (15.5, 170)):
@@ -140,7 +143,11 @@ def build():
         hats(t, b, 1, closed=(0, 2, 4, 7, 8, 10, 13), opens=(6, 14))
         congas(t, b, ((1, 220), (7, 330), (9, 260), (15, 330)), .8)
     t.add("fx", crash(2.4, 1), 12, 0, .8)
-    t.add("vox", gang("vai", 240, seed=8), 15, 13, .8)
+    # one-beat hole at the half-way point: low end out, conga roll, shout
+    t.cut(15, 12, 4, ("sub", "grit", "hats", "clap"))
+    for s, f in ((13, 330), (13.5, 290), (14, 260), (14.5, 240), (15, 220), (15.5, 180)):
+        t.add("perc", conga(f), 15, s, 1.0)
+    t.add("vox", gang("toma", 200, seed=9), 15, 12, .9)
 
     # ---------------------------------------------------------------- break
     slow = lambda h: [(n[0] * 2 % 16, n[1] * 2, *n[2:]) for n in h]
@@ -158,7 +165,7 @@ def build():
     congas(t, 23, ((0, 180), (3, 220), (6, 260), (8, 180), (10, 180), (12, 260)), .9)
 
     # ---------------------------------------------------------------- build
-    t.add("fx", S.riser(2.6 * BAR, 4, pitch=45, gate_hz=1 / (2 * STEP)), 23, 0, 1.1)
+    t.add("fx", S.riser(2.5 * BAR, 4, pitch=45, gate_hz=1 / (2 * STEP)), 23, 0, 1.1)
     for s in range(0, 16, 2):
         t.add("perc", snare(s % 3), 24, s, .45 + .02 * s)
     for s in np.arange(0, 8, .5):
@@ -167,13 +174,13 @@ def build():
         t.phrase("lead", 24, [(s, 1.4, 75 + i), (s + 2, 1.4, 74 + i)], gain=.6, bright=.5 + .1 * i, seed=i)
     for i in range(8):
         t.phrase("lead", 25, [(i, .8, 79 + i // 2)], gain=.6, bright=.9, seed=i)
-    t.add("vox", gang("toma", 245, seed=9), 25, 9, 1.15)
-    mutes.append(((25 * 16 + 13.2) * STEP, 26 * BAR - .001))
+    t.add("vox", gang("toma", 200, seed=9), 25, 9, 1.2)
+    mutes.append(((25 * 16 + 13) * STEP, 26 * BAR - .001))
 
     # --------------------------------------------------------------- drop 2
     for b in range(26, 34):
         q = (b - 26) % 4
-        beat_b(t, b, q)
+        beat_b(t, b, q, gallop=b == 29)
         t.phrase("lead", b, HOOK2[q], seed=b, bright=1.1)
         for s in (0, 3, 6, 8, 10, 12):
             if b >= 30:
@@ -191,7 +198,7 @@ def build():
     for i, b in enumerate(range(34, 38)):
         t.k(b, 0, A1, 7, E1 if i % 2 else None, .5)
         t.k(b, 7, A1, 1)
-        t.k(b, 10, (C2, Bb1, D2, Bb1)[i], 6, A1, .5)
+        t.k(b, 10, (C2, G1, Eb2, Bb1)[i], 6, A1, .5)
         claps(t, b, (8,), 1.15)
         t.phrase("lead", b, low[i], octave=-1, bright=.8, drive=4.5, seed=b)
         hats(t, b, .6, closed=(0, 4, 8, 12))
@@ -208,7 +215,7 @@ def build():
     for b in range(38, 46):
         q = (b - 38) % 4
         (beat_a if b < 42 else beat_c)(t, b, q, **({"busy": True} if b < 42 else {}))
-        t.phrase("lead", b, HOOK[q], seed=b, bright=1.15)
+        t.phrase("lead", b, HOOK[q], gain=1.12, seed=b, bright=1.15)
         if b >= 42:
             t.phrase("lead", b, HOOK[q], gain=.42, octave=1, seed=b + 50)
         for s in range(16):
@@ -217,7 +224,7 @@ def build():
         hats(t, b, .9, closed=(0, 1, 4, 5, 8, 9, 12, 13), opens=(2, 6, 10, 14))
         congas(t, b, ((5, 260), (7, 330), (13, 220), (15, 260)), .9)
         if q in (1, 3):
-            t.add("vox", gang("vai" if q == 3 else "e", 235, seed=b), b, 13, .75)
+            t.add("vox", (gang("toma", 200, seed=3) if q == 3 else gang("e", 235, seed=b)), b, 12.5, .7)
     t.add("fx", crash(2.4, 4), 38, 0, .9)
     t.add("fx", crash(2.4, 5), 42, 0, .7)
     t.stutter(41, 12, 4, 1, ("lead",))
@@ -237,7 +244,7 @@ STOP = (47, 6, 10)            # tape stop: bar, step, length in steps
 
 
 # (bar, dB) ride on the whole mix before the master, so the drops have something to jump from
-RIDE = [(0, -6), (2.9, -5), (3.99, -4), (4, 0), (19.99, 0), (20, -3.5), (24, -3.5), (25.9, -2), (26, 0), (34, 0), (48, 0)]
+RIDE = [(0, -5), (2.9, -4.5), (3.99, -3.5), (4, 0), (19.99, 0), (20, -3.5), (24, -3.5), (25.9, -2), (26, 0), (34, 0), (48, 0)]
 
 
 def ride(x):

@@ -101,10 +101,10 @@ def duck(tr, depth, rec=.13, times=None):
 
 
 # mix settings live in one dict so each revision is a readable diff
-MIX = dict(sub=.80, grit=.52, clap=.74, perc=.34, hats=.50, lead=.35, bell=.30, vox=.46, pad=.50, fx=.42,
+MIX = dict(sub=.80, grit=.52, clap=.56, perc=.34, hats=.50, lead=.35, bell=.30, vox=.46, pad=.50, fx=.42,
            duck_lead=.50, duck_pad=.75, duck_vox=.25, duck_clap=.45,
            lead_rev=.10, lead_dly=.16, vox_rev=.16, vox_dly=.14, clap_rev=.16, bell_rev=.18, pad_rev=.5,
-           master_drive=6.5, ceiling=-1.2, air=3.0)
+           master_drive=4.5, bass_drive=4.0, bass_level=.82, ceiling=-1.3, air=2.5)
 
 IR_ROOM = make_ir(.38, 350, 8000, .004, 3)
 IR_HALL = make_ir(1.9, 320, 6500, .022, 4)
@@ -163,10 +163,14 @@ def master(x, M=MIX):
     x = mono_low(hp(x, 27, 2))
     x = compress(x, thr=-14, ratio=1.8, att_ms=18, rel_ms=120, hpf=110)
     x = shelf(x, 7500, M["air"])
-    x = hard_sat(x, db(M["master_drive"]), knee=.62) * db(M["ceiling"] - .3)      # soft-knee clipper: loudness comes from here...
-    x = hp(x, 24, 1)
-    y, g = limiter(x, M["ceiling"])                       # ...the limiter only catches what is left
-    return y, g
+    # Two stages of clipping. The bass is clipped against itself first; otherwise every 55 Hz swing
+    # shoves the hook into the rail and the whole thing turns to mush.
+    # Causal Linkwitz-Riley split: a linear-phase one would pre-echo into the silence before each drop.
+    low, high = lp(lp(x, 140), 140), hp(hp(x, 140), 140)
+    low = lp(hard_sat(low, db(M["bass_drive"]), knee=.45), 400, 1) * M["bass_level"]
+    x = hard_sat(high * db(M["master_drive"]) + low, 1.0, knee=.62) * db(M["ceiling"] - .3)
+    x = hp(x, 5, 1)                                       # DC only: a higher corner would tilt the flat tops back up
+    return limiter(x, M["ceiling"])
 
 
 def save(path, x, seed=0):
