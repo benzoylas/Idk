@@ -37,7 +37,7 @@ def kick808(f0, dur, f1=None, slide_at=0.5, decay=0.42, drive=5.0, tone=2600, pu
     g = vlp(g - g.mean(), tone * (0.30 + 0.70 * np.exp(-t / 0.10)) + 1500 * np.exp(-t / 0.012), 0.9)
     g = g * np.minimum(1, t / 0.0008) * np.exp(-t / (decay * 1.15)) * gate
     n = _rng(seed).standard_normal(len(t))
-    click = bp(n, 1800, 7500) * np.exp(-t / 0.0035) * 0.55 + np.sin(TAU * 1350 * t) * np.exp(-t / 0.004) * 0.35
+    click = bp(n, 2200, 9000) * np.exp(-t / 0.0045) * 0.95 + np.sin(TAU * 1350 * t) * np.exp(-t / 0.004) * 0.35
     return sub, g + click * punch * 0.55
 
 
@@ -57,8 +57,8 @@ def clap(seed=0, bright=1.0, tail=0.085):
             + np.sin(TAU * np.cumsum(405 * (1 + .30 * np.exp(-t / .009))) / SR) * np.exp(-t / .026) * .50)
     for c in range(2):
         nz = mid * .8 + r.standard_normal(n) * .6
-        crack = peak(bp(nz, 850, 9500 * bright), 1750, 7, 1.1)
-        out[c] = crack * env * .42 + hp(nz, 5000) * np.exp(-t / (tail * 1.1)) * .12
+        crack = peak(bp(nz, 1100, 11000 * bright), 3300, 6, .9)
+        out[c] = crack * env * .55 + hp(nz, 5500) * np.exp(-t / (tail * 1.1)) * .22
     return fade(tanh_sat(out + body, 2.2), .0003, .04)
 
 

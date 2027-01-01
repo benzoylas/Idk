@@ -173,7 +173,7 @@ def make_ir(seconds, lo=250, hi=7000, pre=0.012, seed=1):
 
 
 def conv(x, ir):
-    return signal.fftconvolve(x, ir, axes=-1)[..., :x.shape[-1]]
+    return signal.oaconvolve(x, ir, axes=-1)[..., :x.shape[-1]]
 
 
 def pingpong(x, t, fb=0.4, n=6, lpf=4500, hpf=400):

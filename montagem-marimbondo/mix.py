@@ -1,5 +1,6 @@
 """Step sequencer, stems, mixdown and master."""
 import functools
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import soundfile as sf
 from dsp import *
@@ -84,12 +85,12 @@ class Track:
                 self.s[st][:, a:a + L] = sl[:, :self.n - a]
 
 
-def duck(tr, depth, rec=.13):
+def duck(tr, depth, rec=.13, times=None):
     g = np.ones(tr.n)
     m = int(rec * 2.2 * SR)
     t = np.arange(m) / SR
     shape = 1 - depth * np.exp(-(t / rec) ** 2 * 2)
-    for s, _ in tr.kicks:
+    for s in (times or [k[0] for k in tr.kicks]):
         i = int(s * SR)
         k = min(m, tr.n - i)
         g[i:i + k] = np.minimum(g[i:i + k], shape[:k])
@@ -100,10 +101,10 @@ def duck(tr, depth, rec=.13):
 
 
 # mix settings live in one dict so each revision is a readable diff
-MIX = dict(sub=.80, grit=.50, clap=.62, perc=.34, hats=.20, lead=.42, bell=.24, vox=.50, pad=.50, fx=.42,
-           duck_lead=.45, duck_pad=.75, duck_vox=.25,
+MIX = dict(sub=.80, grit=.52, clap=.74, perc=.34, hats=.50, lead=.35, bell=.30, vox=.46, pad=.50, fx=.42,
+           duck_lead=.50, duck_pad=.75, duck_vox=.25, duck_clap=.45,
            lead_rev=.10, lead_dly=.16, vox_rev=.16, vox_dly=.14, clap_rev=.16, bell_rev=.18, pad_rev=.5,
-           master_drive=6.0, ceiling=-1.0)
+           master_drive=6.5, ceiling=-1.2, air=3.0)
 
 IR_ROOM = make_ir(.38, 350, 8000, .004, 3)
 IR_HALL = make_ir(1.9, 320, 6500, .022, 4)
@@ -112,31 +113,44 @@ IR_HALL = make_ir(1.9, 320, 6500, .022, 4)
 def process(tr, M=MIX, mutes=()):
     """Per-stem processing. mutes = [(start_s, end_s)] where even reverb tails must be silent."""
     s = tr.s
-    o = {}
-    o["sub"] = lp(s["sub"], 150, 2) * M["sub"]
-    o["grit"] = peak(s["grit"], 330, -3.5, 1.0) * M["grit"]
-    c = s["clap"] * M["clap"]
-    o["clap"] = c + conv(hp(c, 400), IR_ROOM) * M["clap_rev"]
-    c = hp(s["perc"], 130) * M["perc"]
-    o["perc"] = c + conv(c, IR_ROOM) * .15
-    o["hats"] = s["hats"] * M["hats"]
-    d = duck(tr, M["duck_lead"])
-    c = s["lead"] * M["lead"]
-    o["lead"] = (c + pingpong(c, 3 * STEP, .42, 5) * M["lead_dly"] + conv(hp(c, 500), IR_HALL) * M["lead_rev"]) * d
-    c = s["bell"] * M["bell"]
-    o["bell"] = (c + pingpong(c, 3 * STEP, .4, 4) * .2 + conv(hp(c, 500), IR_HALL) * M["bell_rev"]) * d
-    c = hp(s["vox"], 190) * M["vox"]
-    c = peak(c, 2600, 2.5, .9)
-    o["vox"] = (c + pingpong(c, 3 * STEP, .4, 5, 3500, 600) * M["vox_dly"] + conv(hp(c, 500), IR_HALL) * M["vox_rev"]) * duck(tr, M["duck_vox"])
-    c = hp(s["pad"], 160) * M["pad"]
-    o["pad"] = (c + conv(c, IR_HALL) * M["pad_rev"]) * duck(tr, M["duck_pad"])
-    o["fx"] = s["fx"] * M["fx"] + conv(hp(s["fx"], 400), IR_HALL) * M["fx"] * .12
+    claps = [e[1] for e in tr.events if e[0] == "clap"] or [0]
+    d = duck(tr, M["duck_lead"]) * duck(tr, M["duck_clap"], .045, claps)
+
+    def clap_():
+        c = s["clap"] * M["clap"]
+        return c + conv(hp(c, 400), IR_ROOM) * M["clap_rev"]
+
+    def perc():
+        c = hp(s["perc"], 130) * M["perc"]
+        return c + conv(c, IR_ROOM) * .15
+
+    def lead():
+        c = s["lead"] * M["lead"]
+        return (c + pingpong(c, 3 * STEP, .42, 5) * M["lead_dly"] + conv(hp(c, 500), IR_HALL) * M["lead_rev"]) * d
+
+    def bell():
+        c = s["bell"] * M["bell"]
+        return (c + pingpong(c, 3 * STEP, .4, 4) * .2 + conv(hp(c, 500), IR_HALL) * M["bell_rev"]) * d
+
+    def vox():
+        c = peak(hp(s["vox"], 190) * M["vox"], 2600, 2.5, .9)
+        return (c + pingpong(c, 3 * STEP, .4, 5, 3500, 600) * M["vox_dly"]
+                + conv(hp(c, 500), IR_HALL) * M["vox_rev"]) * duck(tr, M["duck_vox"])
+
+    def pad_():
+        c = hp(s["pad"], 160) * M["pad"]
+        return (c + conv(c, IR_HALL) * M["pad_rev"]) * duck(tr, M["duck_pad"])
+
+    chains = dict(sub=lambda: lp(s["sub"], 150, 2) * M["sub"], grit=lambda: peak(s["grit"], 330, -3.5, 1.0) * M["grit"],
+                  clap=clap_, perc=perc, hats=lambda: s["hats"] * M["hats"], lead=lead, bell=bell, vox=vox, pad=pad_,
+                  fx=lambda: s["fx"] * M["fx"] + conv(hp(s["fx"], 400), IR_HALL) * M["fx"] * .12)
     g = np.ones(tr.n)
     for a, b in mutes:
         i, j = int(a * SR), int(b * SR)
         g[i:j] = 0
         g[i:i + 220] = np.linspace(1, 0, 220)
-    return {k: v * g for k, v in o.items()}
+    with ThreadPoolExecutor(4) as ex:
+        return {k: f.result() * g for k, f in {k: ex.submit(c) for k, c in chains.items()}.items()}
 
 
 def mono_low(x, fc=120):
@@ -148,8 +162,8 @@ def mono_low(x, fc=120):
 def master(x, M=MIX):
     x = mono_low(hp(x, 27, 2))
     x = compress(x, thr=-14, ratio=1.8, att_ms=18, rel_ms=120, hpf=110)
-    x = shelf(x, 9000, 1.0)
-    x = hard_sat(x, db(M["master_drive"]), knee=.62)      # soft-knee clipper: loudness comes from here...
+    x = shelf(x, 7500, M["air"])
+    x = hard_sat(x, db(M["master_drive"]), knee=.62) * db(M["ceiling"] - .3)      # soft-knee clipper: loudness comes from here...
     x = hp(x, 24, 1)
     y, g = limiter(x, M["ceiling"])                       # ...the limiter only catches what is left
     return y, g

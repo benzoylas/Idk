@@ -52,13 +52,13 @@ def congas(t, b, hits, g=1.0):
 def beat_a(t, b, turn, busy=False):
     """kick 0 | clap 3 6 | kick 8 10 | clap 12"""
     tail = {0: (C2, A1), 1: (Bb1, A1), 2: (C2, A1), 3: (G1, A1)}[turn]
-    t.k(b, 0, A1, 6 if not busy else 4.5)
+    t.k(b, 0, A1, 5 if not busy else 4, decay=.30)
     if busy:
-        t.k(b, 5, A1, 1.8, Eb2, .3, g=.85)
-    t.k(b, 8, A1, 1.8)
-    t.k(b, 10, tail[0], 5.5 if not busy else 3.6, tail[1], .36)
+        t.k(b, 5, A1, 1.5, Eb2, .3, g=.85, decay=.25)
+    t.k(b, 8, A1, 1.5, decay=.22)
+    t.k(b, 10, tail[0], 4.6 if not busy else 3.2, tail[1], .36, decay=.30)
     if busy:
-        t.k(b, 14, G1 if turn % 2 else A1, 1.8, g=.9)
+        t.k(b, 14, G1 if turn % 2 else A1, 1.5, g=.9, decay=.22)
     claps(t, b, (3, 6, 12))
 
 
@@ -66,8 +66,17 @@ def beat_b(t, b, turn):
     """four on the floor | clap 3 6 11 14"""
     roots = ((A1, A1, A1, G1), (Bb1, Bb1, A1, A1), (A1, A1, A1, C2), (D2, C2, Bb1, A1))[turn]
     for i, f in enumerate(roots):
-        t.k(b, 4 * i, f, 3.5)
+        t.k(b, 4 * i, f, 2.7, decay=.24)
     claps(t, b, (3, 6, 11, 14))
+
+
+def beat_c(t, b, turn):
+    """climax: the 808 plays the hook in unison with the lead, claps go to a plain backbeat"""
+    riff = ((A1, A1, Eb2, D2, C2, A1), (A1, A1, Eb2, D2, midi(41), midi(40)), (A1, A1, Eb2, D2, C2, A1), (midi(40), Eb2, D2, C2, Bb1, A1))[turn]
+    for s, f, d in zip((0, 3, 6, 8, 10, 12), riff, (2.5, 2.5, 1.6, 1.6, 1.6, 3.4)):
+        t.k(b, s, f, d, E1 if (turn == 1 and s == 12) else None, .4, decay=.28)
+    claps(t, b, (4, 12))
+    claps(t, b, (7, 15), .45)
 
 
 def sung(t, b, notes, g=.62, seed=0):
@@ -198,11 +207,10 @@ def build():
     cell = (81, 84, 82)
     for b in range(38, 46):
         q = (b - 38) % 4
-        (beat_a if b < 42 else beat_b)(t, b, q, **({"busy": True} if b < 42 else {}))
-        h = HOOK[q] if b < 42 else HOOK2[q]
-        t.phrase("lead", b, h, seed=b, bright=1.15)
+        (beat_a if b < 42 else beat_c)(t, b, q, **({"busy": True} if b < 42 else {}))
+        t.phrase("lead", b, HOOK[q], seed=b, bright=1.15)
         if b >= 42:
-            t.phrase("lead", b, HOOK[q], gain=.35, octave=1, seed=b + 50)
+            t.phrase("lead", b, HOOK[q], gain=.42, octave=1, seed=b + 50)
         for s in range(16):
             i = ((b - 38) % 2) * 16 + s
             t.add("bell", agogo(cell[i % 3]), b, s, .55 if i % 3 == 0 else .32, (-.5, .5, 0)[i % 3])
@@ -228,11 +236,19 @@ def build():
 STOP = (47, 6, 10)            # tape stop: bar, step, length in steps
 
 
+# (bar, dB) ride on the whole mix before the master, so the drops have something to jump from
+RIDE = [(0, -6), (2.9, -5), (3.99, -4), (4, 0), (19.99, 0), (20, -3.5), (24, -3.5), (25.9, -2), (26, 0), (34, 0), (48, 0)]
+
+
+def ride(x):
+    return x * db(np.interp(np.arange(x.shape[1]) / SR / BAR, *zip(*RIDE)))
+
+
 def premaster(M=MIX):
     t, mutes = build()
     o = process(t, M, mutes)
     b, s, d = STOP
-    o = {k: tape_stop_(v, b, s, d) for k, v in o.items()}
+    o = {k: ride(tape_stop_(v, b, s, d)) for k, v in o.items()}
     return t, o, mutes
 
 
