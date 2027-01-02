@@ -125,6 +125,13 @@ PROGRAMME = [
     ("A", "violin", 1, 214, .15), ("A", "violin+clarinet", 1, 218, .1), ("C", "trumpet+violin", 1, 220, .1),
     ("B", "violin+cello", 1, 218, .15), ("A", "clarinet+trumpet", 1, 224, .1), ("C", "violin+clarinet", 2, 228, .15),
     ("A", "violin+trumpet", 2, 232, .1),
+    # it slips into the bright tune, higher and higher
+    ("B", "clarinet+trumpet", 2, 226, .2), ("B", "violin+accordion", 3, 230, .15), ("A", "clarinet+cello", 0, 222, .3),
+    # a music room after closing: one player at a time
+    ("C", "cello", -4, 188, .55), ("A", "cello", -4, 192, .45), ("A", "clarinet", -3, 198, .4),
+    # the whole band returns for a last round
+    ("A", "violin+cello", 0, 216, .1), ("C", "violin+clarinet", 0, 220, .1), ("B", "trumpet+violin", 0, 222, .1),
+    ("A", "violin+trumpet+clarinet", 0, 228, .05), ("A", "accordion+violin", 0, 236, .15),
     # and cannot stop
     ("A", "accordion+voices", -1, 220, .5), ("C", "clarinet+voices", -3, 210, .65),
 ]
